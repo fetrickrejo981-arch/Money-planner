@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Money Planner</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0f7a52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A simple daily money tracker. Enter money received, travel, food, other spending and debt paid, then see today’s and this month’s profit and the debt left. Every money entry is kept in a records list. Large inputs and cards, designed for phones.">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--text:#17211d;--muted:#5d6b65;--line:#d5ddd9;--accent:#0f7a52;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101513;--card:#1a211e;--text:#eef3f1;--muted:#a3b1ab;--line:#33403a;--accent:#4cc792;--on:#06140e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101513;--card:#1a211e;--text:#eef3f1;--muted:#a3b1ab;--line:#33403a;--accent:#4cc792;--on:#06140e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:22px;margin:0 0 12px}
+label,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+input,select{width:55%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+button{width:100%;font:600 18px system-ui,sans-serif;padding:14px;border:0;border-radius:12px;background:var(--accent);color:var(--on)}
+.row b{font-size:18px}
+small,#msg{color:var(--muted)}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+header h1{flex:1;margin:0}
+#menu,nav button{width:auto;background:none;color:var(--text);padding:10px}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--line)}
+#photo{width:110px;height:110px;display:block;margin:auto}
+#photo[hidden]{display:none}
+nav{position:fixed;top:0;bottom:0;left:0;width:230px;background:var(--card);border-right:1px solid var(--line);padding:calc(20px + env(safe-area-inset-top,0px)) 12px;transform:translateX(-105%);transition:.2s;z-index:5}
+nav.open{transform:none}
+nav button{display:block;width:100%;text-align:left}
+.page{display:none}.page.on{display:block}
+.hero{background:var(--accent);color:var(--on);text-align:center}
+.hero b{display:block;font-size:40px}
+progress{width:100%;height:16px;accent-color:var(--accent)}
+[hidden]{display:none}
+.card{border-radius:20px;box-shadow:0 4px 16px #0000000f}
+.hero{background:linear-gradient(135deg,var(--accent),#1769aa);color:#fff;padding:24px}
+.task{display:flex;gap:8px;align-items:center;margin:10px 0}
+.task input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--accent)}
+.task input[type=text]{flex:1;min-width:0;width:auto;padding:8px}
+.task input.t{flex:0 0 34%}
+.task button{width:auto;padding:8px 10px;background:none;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header><button id="menu" aria-label="Menu">☰</button><img class="av" style="border-radius:12px" alt="" src="data:image/png;base64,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"><h1 id="title">Daily Money Planner</h1><img class="av" id="mini" alt=""></header>
+<nav id="nav"><button data-p="home">🏠 Home</button><button data-p="plan">🗓️ My schedule</button><button data-p="add">➕ Add money</button><button data-p="records">📒 Records</button><button data-p="lend">🤝 Balance &amp; to receive</button><button data-p="monthly">📅 Monthly</button><button data-p="debtp">💳 Debt</button><button data-p="profile">👤 My profile</button><button data-p="settings">⚙️ Settings</button></nav>
+<section class="page on" id="home"><div class="card hero">Today’s money in<b id="todayin">₹0</b><span id="hello"></span></div><button data-p="add">➕ Add today’s money</button><br><br><button id="done" hidden>🗓️ My schedule</button><br><br><div class="card" id="sum"></div><div class="card" id="list"></div></section>
+<section class="page" id="plan"><div class="card" id="pcard"><b>Today’s schedule</b><p><small>To make your own schedule, open ☰ → My schedule → Edit schedule → Add activity.</small></p><div id="tasks"></div><button id="edit">✏️ Edit schedule</button><br><br><button id="newtask">Add activity</button><div id="tmsg" role="status"></div></div><div class="card" id="hist"></div></section>
+<section class="page" id="lend"><div class="card">
+<label>Current balance ₹ <input type="number" inputmode="decimal" id="bal"></label>
+<p><b>Money others owe me</b></p>
+<div id="people"></div>
+<button id="addperson">Add person</button><br><br><button id="lsave">Save</button>
+<div id="lmsg" role="status"></div>
+</div></section>
+<section class="page" id="monthly"><div class="card"><b>Monthly payments</b><p><small>Tick when paid this month. Don’t enter the same payment again in daily expenses.</small></p><div id="bills"></div><button id="newbill">Add payment</button><br><br><button id="bsave">Save</button><div id="bmsg" role="status"></div></div><div class="card" id="months-list"></div></section>
+<section class="page" id="add"><div class="card">
+<label>Date <input type="date" id="date"></label>
+<label>Money in ₹ <input type="number" inputmode="decimal" id="in"></label>
+<div id="boxes"></div>
+<label>Debt paid ₹ <input type="number" inputmode="decimal" id="debt"></label>
+<button id="save">Save</button>
+<div id="msg" role="status"></div>
+</div>
+</section>
+<section class="page" id="records"><div class="card" id="recs"></div></section>
+<section class="page" id="debtp"><div class="card" id="dinfo"></div></section>
+<section class="page" id="profile"><div class="card">
+<label for="file" style="width:110px;height:110px;margin:auto;justify-content:center;border-radius:50%;background:var(--line);font-size:36px;cursor:pointer"><span id="cam">📷</span><img class="av" id="photo" alt="My photo"></label><p style="text-align:center;margin:8px 0">Tap the circle to add a photo</p>
+<input type="file" accept="image/*" id="file" hidden>
+<label>My name <input type="text" id="pname"></label>
+<label>My business <input type="text" id="biz"></label>
+<label>Region <select id="cc"><option value="+91">India +91</option><option value="+94">Sri Lanka +94</option><option value="+65">Singapore +65</option><option value="+60">Malaysia +60</option><option value="+971">UAE +971</option><option value="+966">Saudi Arabia +966</option><option value="+974">Qatar +974</option><option value="+965">Kuwait +965</option><option value="+968">Oman +968</option><option value="+44">UK +44</option><option value="+1">USA / Canada +1</option><option value="+61">Australia +61</option></select></label>
+<label>Phone <input type="tel" id="phone"></label>
+<button id="psave">Save profile</button><div id="pmsg" role="status"></div>
+</div></section>
+<section class="page" id="settings"><div class="card"><b>My settings (change anything)</b>
+<label>App name <input type="text" id="name"></label>
+<label>Total debt ₹ <input type="number" inputmode="decimal" id="total"></label>
+<label>Monthly expenses ₹ <input type="number" inputmode="decimal" id="exp"></label>
+<label>Months to clear debt <input type="number" inputmode="numeric" id="months"></label>
+<label>My own goal ₹ <input type="number" inputmode="decimal" id="goal" placeholder="auto"></label>
+<p><b>Expense boxes</b> (rename or remove)</p>
+<div id="cats"></div>
+<label><input type="text" id="newcat" placeholder="New box, e.g. Recharge"><button id="addcat" style="width:40%">Add</button></label>
+<button id="setsave">Save settings</button>
+<div id="setmsg" role="status"></div>
+</div>
+</section>
+<small id="sync" role="status"></small>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+let recs=[];
+try{recs=JSON.parse(localStorage.getItem('money-log'))||[]}catch(e){}
+let data={},cfg={name:'Daily Money Planner',total:0,exp:0,months:12,goal:'',cats:[['travel','Travel'],['food','Food'],['other','Other spend']]};
+try{data=JSON.parse(localStorage.getItem('money-v1'))||{}}catch(e){}
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('money-set'))||{})}catch(e){}
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+const spent=d=>Object.keys(d).reduce((a,k)=>k==='in'||k==='debt'?a:a+d[k],0);
+const el=(t,text,parent)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;parent.appendChild(e);return e};
+const row=(p,a,b)=>{const r=el('div',null,p);r.className='row';el('span',a,r);el('b',b,r)};
+const now=new Date(),today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const ids=()=>['in','debt',...cfg.cats.map(c=>c[0])];
+let col=null;const queue={};
+const note=t=>{$('sync').textContent=t};
+const mark=(k,on)=>{try{on?localStorage.setItem('pend-'+k,'1'):localStorage.removeItem('pend-'+k)}catch(e){}};
+function cloud(k,v){
+ if(!col)return mark(k,true);
+ mark(k,true);const json=JSON.stringify(v),n=(queue[k]&&queue[k].n||0)+1;
+ const prev=queue[k]?queue[k].p:Promise.resolve();note('Saving…');
+ queue[k]={n,p:prev.then(()=>col.doc(k).set({json})).then(()=>{if(queue[k].n===n){mark(k,false);note('Saved to database ✓')}}).catch(()=>note('Saved on this device only.'))};
+}
+function put(k,v,msg){try{localStorage.setItem(k,JSON.stringify(v));$(msg).textContent='Saved ✓'}catch(e){$(msg).textContent=col?'':'Could not save on this device.'}cloud(k,v)}
+function fill(){ids().forEach(k=>$(k).value='')}
+const label=f=>f==='in'?'Money in':f==='debt'?'Debt paid':(cfg.cats.find(c=>c[0]===f)||[f,'Other'])[1];
+function records(){
+ const R=$('recs');R.textContent='';el('b','All records',R);
+ const days=Object.keys(data).sort().reverse();
+ if(!days.length)el('p','No records yet.',R);
+ days.forEach(k=>{
+  row(R,k,'In '+rs(data[k].in||0)+' · Spent '+rs(spent(data[k])));
+  const list=recs.filter(r=>r.k===k),rest=Object.assign({},data[k]);
+  list.forEach(r=>{for(const f in r.v)rest[f]=(rest[f]||0)-r.v[f]});
+  for(const f in rest)if(rest[f]<0.001)delete rest[f];
+  if(Object.keys(rest).length)list.unshift({k,at:'Saved earlier',v:rest});
+  list.forEach(r=>{
+   const d=el('div',null,R);d.className='task';
+   el('small',r.at+' — '+Object.keys(r.v).map(f=>label(f)+' '+rs(r.v[f])).join(', '),d).style.flex='1';
+   const x=el('button','✕',d);x.setAttribute('aria-label','Delete record');
+   x.onclick=e=>{
+    e.stopPropagation();
+    if(x.textContent==='✕'){x.textContent='Delete?';return}
+    for(const f in r.v){data[k][f]-=r.v[f];if(data[k][f]<0.001)delete data[k][f]}
+    if(!Object.keys(data[k]).length)delete data[k];
+    recs=recs.filter(q=>q!==r);put('money-log',recs,'msg');put('money-v1',data,'msg');show();
+   };
+  });
+ });
+}
+function build(){
+ $('title').textContent=cfg.name;
+ $('boxes').textContent='';$('cats').textContent='';
+ cfg.cats.forEach((c,n)=>{
+  const l=el('label',c[1]+' ₹ ',$('boxes')),i=el('input',null,l);i.type='number';i.inputMode='decimal';i.id=c[0];
+  const r=el('label',null,$('cats')),t=el('input',null,r);t.type='text';t.value=c[1];t.oninput=()=>c[1]=t.value;
+  const x=el('button','Remove',r);x.style.width='40%';
+  x.onclick=()=>{cfg.cats.splice(n,1);put('money-set',cfg,'setmsg');build()};
+ });
+ fill();show();
+}
+function show(){
+ let i=0,s=0,paid=0;const m=today.slice(0,7);
+ for(const k in data){paid+=data[k].debt||0;if(k.startsWith(m)){i+=data[k].in||0;s+=spent(data[k])}}
+ const t=data[today]||{},goal=cfg.goal>0?+cfg.goal:cfg.exp+Math.ceil(cfg.total/cfg.months),S=$('sum'),L=$('list');
+ S.textContent='';
+ $('todayin').textContent=rs(t.in||0);
+ const D=$('dinfo'),left=Math.max(0,cfg.total-paid);D.textContent='';row(D,'Total debt',rs(cfg.total));row(D,'Paid',rs(paid));row(D,'Left',rs(left));const g=el('progress',null,D);g.max=cfg.total||1;g.value=Math.min(paid,cfg.total);
+ s+=billTotal(m);
+ row(S,'Current balance',rs(lend.bal));const owe=lend.people.filter(r=>r[1]>0);row(S,'To receive ('+owe.length+(owe.length===1?' person)':' people)'),rs(owe.reduce((a,r)=>a+r[1],0)));owe.forEach(r=>row(S,'— '+(r[0]||'No name'),rs(r[1])));row(S,'Today’s spent',rs(spent(t)));row(S,'Today’s profit',rs((t.in||0)-spent(t)));row(S,'Month: money in',rs(i));row(S,'Month: spent',rs(s));row(S,'Month: profit',rs(i-s));row(S,'Monthly goal',rs(goal));row(S,'Still to earn',rs(Math.max(0,goal-i)));row(S,'Debt left',rs(Math.max(0,cfg.total-paid)));
+ L.textContent='';el('b','Recent days (profit)',L);
+ const keys=Object.keys(data).sort().reverse().slice(0,31);
+ if(!keys.length)el('p','No entries yet. Add today’s above.',L);
+ keys.forEach(k=>row(L,k,rs((data[k].in||0)-spent(data[k]))));
+ monthly();records();
+}
+$('date').value=today;
+$('date').onchange=()=>{$('msg').textContent=''};
+$('save').onclick=()=>{
+ const k=$('date').value;if(!k)return;
+ const v={};
+ ids().forEach(f=>{const n=parseFloat($(f).value);if(n>0)v[f]=n});
+ if(!Object.keys(v).length){$('msg').textContent='Enter an amount first.';return}
+ const d=data[k]=Object.assign({},data[k]);
+ for(const f in v)d[f]=(d[f]||0)+v[f];
+ recs.push({k,at:new Date().toLocaleString('en-IN'),v});
+ put('money-log',recs,'msg');put('money-v1',data,'msg');fill();show();goHome();
+};
+$('addcat').onclick=()=>{const v=$('newcat').value.trim();if(!v)return;cfg.cats.push(['c'+Date.now(),v]);$('newcat').value='';put('money-set',cfg,'setmsg');build()};
+['name','total','exp','months','goal'].forEach(k=>$(k).value=cfg[k]);
+$('setsave').onclick=()=>{
+ cfg.name=$('name').value.trim()||cfg.name;
+ ['total','exp','months'].forEach(k=>{const v=parseFloat($(k).value);if(v>=0&&(k!=='months'||v>=1))cfg[k]=v;$(k).value=cfg[k]});
+ cfg.goal=parseFloat($('goal').value)||'';
+ put('money-set',cfg,'setmsg');build();goHome();
+};
+let me={};
+try{me=JSON.parse(localStorage.getItem('money-me'))||{}}catch(e){}
+const F=['pname','biz','cc','phone'];
+function prof(){
+ ['photo','mini'].forEach(i=>{if(me.pic)$(i).src=me.pic;$(i).hidden=!me.pic});$('cam').hidden=!!me.pic;
+ $('hello').textContent=me.pname?'Hi, '+me.pname:'';
+}
+F.forEach(k=>$(k).value=me[k]||(k==='cc'?'+91':''));
+$('psave').onclick=()=>{F.forEach(k=>me[k]=$(k).value.trim());put('money-me',me,'pmsg');prof();document.querySelector('nav [data-p="home"]').click()};
+$('file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{const im=new Image();im.onload=()=>{
+  const c=document.createElement('canvas'),n=Math.min(im.width,im.height);c.width=c.height=240;
+  c.getContext('2d').drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,240,240);
+  me.pic=c.toDataURL('image/jpeg',.8);put('money-me',me,'pmsg');prof();
+ };im.src=r.result};
+ r.readAsDataURL(f);
+};
+$('menu').onclick=e=>{e.stopPropagation();$('nav').classList.toggle('open')};
+document.addEventListener('click',e=>{
+ const p=e.target.dataset.p;
+ if(p)document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===p));
+ if(p||!$('nav').contains(e.target))$('nav').classList.remove('open');
+});
+let lend={bal:0,people:[]};
+try{Object.assign(lend,JSON.parse(localStorage.getItem('money-lend'))||{})}catch(e){}
+const goHome=()=>document.querySelector('nav [data-p="home"]').click();
+function person(name,amt){
+ const d=el('div',null,$('people'));d.className='task';
+ const n=el('input',null,d);n.type='text';n.placeholder='Name';n.value=name;n.setAttribute('aria-label','Name');
+ const a=el('input',null,d);a.type='text';a.inputMode='decimal';a.className='t';a.placeholder='₹';a.value=amt||'';a.setAttribute('aria-label','Amount');
+ const x=el('button','✕',d);x.setAttribute('aria-label','Remove');x.onclick=()=>d.remove();
+}
+function lendView(){$('bal').value=lend.bal||'';$('people').textContent='';lend.people.forEach(r=>person(r[0],r[1]))}
+$('addperson').onclick=()=>person('',0);
+$('lsave').onclick=()=>{
+ const num=v=>parseFloat(String(v).replace(/,/g,''))||0;
+ lend={bal:num($('bal').value),people:[...$('people').children].map(d=>{const i=d.querySelectorAll('input');return[i[0].value.trim(),num(i[1].value)]}).filter(r=>r[0]||r[1])};
+ put('money-lend',lend,'lmsg');lendView();show();goHome();
+};
+$('bsave').onclick=()=>{saveBills();goHome()};
+const DEF=[];
+let plan={rows:DEF,day:today,done:[]};
+try{Object.assign(plan,JSON.parse(localStorage.getItem('money-plan'))||{})}catch(e){}
+if(plan.day!==today){plan.day=today;plan.done=[]}
+const keep=()=>{put('money-plan',plan,'tmsg');count()};
+function count(){$('done').textContent='🗓️ Schedule: '+plan.rows.filter((r,n)=>plan.done[n]).length+' of '+plan.rows.length+' done today'}
+let bill={rows:[],paid:{}};
+try{Object.assign(bill,JSON.parse(localStorage.getItem('money-bills'))||{})}catch(e){}
+function billTotal(m){return Object.values(bill.paid[m]||{}).reduce((a,v)=>a+v,0)}
+const saveBills=()=>put('money-bills',bill,'bmsg');
+function monthly(){
+ const m=today.slice(0,7),B=$('bills'),L=$('months-list');B.textContent='';
+ bill.rows.forEach((r,n)=>{
+  const d=el('div',null,B);d.className='task';
+  const c=el('input',null,d);c.type='checkbox';c.checked=!!(bill.paid[m]&&r[0] in bill.paid[m]);c.setAttribute('aria-label','Paid');
+  c.onchange=()=>{const P=bill.paid[m]=bill.paid[m]||{};if(c.checked)P[r[0]]=r[2];else delete P[r[0]];saveBills();show()};
+  [1,2].forEach(j=>{const i=el('input',null,d);i.type='text';i.value=r[j];if(j===2){i.className='t';i.inputMode='decimal'}
+   i.onchange=()=>{r[j]=j===2?parseFloat(i.value)||0:i.value;if(c.checked)bill.paid[m][r[0]]=r[2];saveBills();show()}});
+  const x=el('button','✕',d);x.setAttribute('aria-label','Remove');x.onclick=()=>{bill.rows.splice(n,1);if(bill.paid[m])delete bill.paid[m][r[0]];saveBills();show()};
+ });
+ L.textContent='';el('b','Month by month',L);
+ const all=[...new Set([m,...Object.keys(data).map(k=>k.slice(0,7)),...Object.keys(bill.paid)])].sort().reverse();
+ all.forEach(k=>{
+  let i=0,s=billTotal(k);
+  for(const d in data)if(d.startsWith(k)){i+=data[d].in||0;s+=spent(data[d])}
+  el('p',k,L);row(L,'Money in',rs(i));row(L,'Spent',rs(s));row(L,'Profit',rs(i-s));
+ });
+}
+$('newbill').onclick=()=>{bill.rows.push(['b'+Date.now(),'New payment',0]);saveBills();show()};
+let editing=false;
+function log(){plan.log=plan.log||{};plan.log[today]={d:plan.rows.filter((r,n)=>plan.done[n]).map(r=>r[1]),t:plan.rows.length}}
+function tasks(){
+ $('tasks').textContent='';
+ plan.rows.forEach((r,n)=>{
+  const d=el('div',null,$('tasks'));d.className='task';
+  const c=el('input',null,d);c.type='checkbox';c.checked=!!plan.done[n];c.setAttribute('aria-label','Done: '+r[1]);c.onchange=()=>{plan.done[n]=c.checked;log();keep();history7()};
+  if(!editing){el('b',r[0],d).style.flex='0 0 30%';el('span',r[1],d);return}
+  [0,1].forEach(j=>{const i=el('input',null,d);i.type='text';i.value=r[j];if(!j)i.className='t';i.onchange=()=>{r[j]=i.value;log();keep();history7()}});
+  const x=el('button','✕',d);x.setAttribute('aria-label','Remove');x.onclick=()=>{plan.rows.splice(n,1);plan.done.splice(n,1);log();keep();tasks()};
+ });
+ $('newtask').hidden=!editing;$('edit').textContent=editing?'Save':'✏️ Edit schedule';
+ count();history7();
+}
+function history7(){
+ const H=$('hist');H.textContent='';el('b','Saved history',H);
+ const ks=Object.keys(plan.log||{}).sort().reverse().slice(0,31);
+ if(!ks.length)el('p','Tick a task and it will be saved here.',H);
+ ks.forEach(k=>{const v=plan.log[k],d=el('details',null,H);el('summary',k+' — '+v.d.length+' of '+v.t+' done',d);el('p',v.d.join(', ')||'Nothing ticked',d)});
+}
+function mode(page){editing=false;$('edit').hidden=page!=='plan';tasks()}
+$('newtask').onclick=()=>{plan.rows.push(['Time','New activity']);log();keep();tasks()};
+$('edit').onclick=()=>{editing=!editing;tasks();if(!editing){keep();goHome()}};
+if(plan.done.some(Boolean))log();
+tasks();prof();lendView();build();
+$('home').insertBefore($('pcard'),$('sum'));mode('home');
+$('done').onclick=()=>$('pcard').scrollIntoView({behavior:'smooth'});
+document.addEventListener('click',e=>{const p=e.target.dataset.p;if(p==='plan'||p==='home'){if(p==='home')$('home').insertBefore($('pcard'),$('sum'));else $('plan').insertBefore($('pcard'),$('hist'));mode(p);scrollTo(0,0)}});
+const apply={
+ 'money-log':v=>recs=v,'money-v1':v=>data=v,'money-set':v=>Object.assign(cfg,v),'money-me':v=>me=v,
+ 'money-plan':v=>{Object.assign(plan,v);if(plan.day!==today){plan.day=today;plan.done=[]}},
+ 'money-bills':v=>Object.assign(bill,v),'money-lend':v=>Object.assign(lend,v)};
+const current=()=>({'money-log':recs,'money-v1':data,'money-set':cfg,'money-me':me,'money-plan':plan,'money-bills':bill,'money-lend':lend});
+async function connect(){
+ const main=document.querySelector('main');main.inert=true;
+ try{
+  const db=window.claude&&await claude.use('db'),user=db&&await claude.use('user');
+  const id=user&&await user.id();
+  if(!id){note('⚠️ Database not available here. Saving on this device only.');main.inert=false;return}
+  const c=db.collection('data/users/'+id);
+  const snap=await Promise.race([c.get(),new Promise((_,no)=>setTimeout(no,15000))]);
+  if(snap.metadata&&snap.metadata.fromCache)throw 0;
+  const server={};snap.docs.forEach(d=>server[d.id]=d.data().json);
+  col=c;
+  for(const k in apply){
+   let local=null,pending=false;
+   try{local=localStorage.getItem(k);pending=!!localStorage.getItem('pend-'+k)}catch(e){}
+   if(server[k]&&!pending){apply[k](JSON.parse(server[k]));try{localStorage.setItem(k,server[k])}catch(e){}}
+   else if(local)cloud(k,current()[k]);
+  }
+  ['name','total','exp','months','goal'].forEach(k=>$(k).value=cfg[k]);
+  F.forEach(k=>$(k).value=me[k]||(k==='cc'?'+91':''));
+  tasks();prof();lendView();build();
+  if($('sync').textContent==='Loading your data…')note('Database connected ✓');
+  main.inert=false;
+ }catch(e){note('Saving on this device only.');main.inert=false}
+}
+note('Your data is saved only on this device. Clearing browser data will erase it.');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
